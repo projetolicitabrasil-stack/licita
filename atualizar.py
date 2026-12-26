@@ -414,8 +414,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
   <input id="uasg" type="search" placeholder="Ex.: 160199" inputmode="numeric">
   <label class="linha-check"><input id="novos" type="checkbox"> Somente publicações novas (48h)</label>
   <label for="q">Buscar no objeto ou órgão</label>
-  <input id="q" type="search" placeholder="Ex.: merenda escolar, internet">
-  <div class="selecionados">Palavras em qualquer ordem. Vírgula busca uma opção ou outra.</div>
+  <input id="q" type="search" placeholder="Ex.: merenda, medicamentos">
   <label for="mod">Modalidade</label>
   <select id="mod"><option value="">Todas as modalidades</option></select>
   <label class="linha-check"><input id="somenteFavoritos" type="checkbox"> Somente favoritos</label>
@@ -639,7 +638,7 @@ function aberto(x){const t=instante(x.fim);return t===null||t>Date.now()}
 function pertoDoFim(x,horas){const t=instante(x.fim);return t!==null&&t>Date.now()&&t<=Date.now()+horas*3600000}
 function recente(pub){if(!pub)return false;const t=new Date(pub).getTime();return Number.isFinite(t)&&t<=Date.now()&&t>=Date.now()-48*3600000}
 function filtrar(manter){
-  const md=$('mod').value,pz=$('prazo').value,vl=$('valor').value,termos=norm($('q').value).split(',').map(t=>t.trim().split(/\s+/).filter(Boolean)).filter(t=>t.length),uasg=$('uasg').value.trim(),esfera=$('esfera').value;
+  const md=$('mod').value,pz=$('prazo').value,vl=$('valor').value,q=norm($('q').value.trim()),uasg=$('uasg').value.trim(),esfera=$('esfera').value;
   lista=dados.filter(x=>{
     if(!aberto(x))return false;
     if($('somenteFavoritos').checked&&!favoritos[String(x.id)])return false;
@@ -651,7 +650,7 @@ function filtrar(manter){
     if(vl&&!faixaValor(x.val,vl))return false;
     if(uasg&&!String(x.uasg||'').includes(uasg))return false;
     if($('novos').checked&&!recente(x.pub))return false;
-    if(termos.length&&!termos.some(t=>t.every(p=>x._t.includes(p))))return false;
+    if(q&&!x._t.includes(q))return false;
     return true;
   });qtd=manter===true?qtd:50;desenhar();
 }
@@ -660,7 +659,7 @@ function cartao(x){
   const p=prazoInfo(x.fim);
   const etiqueta=recente(x.pub)?'<span class="novo">Novo · 48h</span>':'';
   const encerrado=instante(x.fim)!==null&&!aberto(x);
-  const prazoTag=encerrado?'<span class="prazo-tag ultimo">Encerrado</span>':pertoDoFim(x,24)?'<span class="prazo-tag ultimo">Últimas 24h</span>':diasAte(x.fim)!==null&&diasAte(x.fim)<=3?'<span class="prazo-tag tres">Encerra em breve</span>':'';
+  const prazoTag=encerrado?'<span class="prazo-tag ultimo">Encerrado</span>':pertoDoFim(x,24)?'<span class="prazo-tag ultimo">Últimas 24h</span>':pertoDoFim(x,72)?'<span class="prazo-tag tres">Encerra em breve · 3 dias</span>':'';
   const fav=Boolean(favoritos[x.id]);
   const estrela='<button type="button" class="estrela" data-fav="'+e(x.id)+'" aria-label="'+(fav?'Remover dos favoritos':'Adicionar aos favoritos')+'" aria-pressed="'+fav+'" title="'+(fav?'Remover favorito':'Salvar favorito')+'">'+(fav?'★':'☆')+'</button>';
   const link=(x.link||'').startsWith('https://pncp.gov.br/')?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">Ver edital no PNCP</a>':'';
